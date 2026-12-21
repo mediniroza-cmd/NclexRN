@@ -1,3 +1,9 @@
+import { QUESTION_BANK_BATCH_1 } from './questionBankBatch1';
+import { QUESTION_BANK_BATCH_2 } from './questionBankBatch2';
+import { QUESTION_BANK_BATCH_3 } from './questionBankBatch3';
+import { QUESTION_BANK_BATCH_4 } from './questionBankBatch4';
+import EXPANDED_BANK_2000 from './nclexBank2000.json';
+
 export const NCLEX_CATEGORIES = [
   { id: 'management-of-care', label: 'Management of Care', shortLabel: 'Mgmt of Care', weight: '15–21%', color: 'cyan' },
   { id: 'safety-infection', label: 'Safety & Infection Control', shortLabel: 'Safety & Inf.', weight: '10–16%', color: 'emerald' },
@@ -71,7 +77,7 @@ export const REFERENCE_LABS = [
   },
 ];
 
-export const INITIAL_QUESTIONS = [
+const CORE_QUESTIONS = [
   // ================= MANAGEMENT OF CARE (4) =================
   {
     id: 'moc-1',
@@ -639,4 +645,13 @@ export const INITIAL_QUESTIONS = [
     rationale: 'Ruptured esophageal varices cause rapid hemorrhagic shock and aspiration risk. Immediate priorities are airway protection, two large-bore IVs (16–18G) for crystalloids and packed RBCs, type & crossmatch, IV octreotide, and urgent endoscopic band ligation.',
     strategy: 'Active GI bleed + shock = Airway + 2 large-bore IVs + Volume/Blood. Never blindly force an NG tube into bleeding varices.',
   },
+];
+
+export const INITIAL_QUESTIONS = [
+  ...CORE_QUESTIONS,
+  ...QUESTION_BANK_BATCH_1,
+  ...QUESTION_BANK_BATCH_2,
+  ...QUESTION_BANK_BATCH_3,
+  ...QUESTION_BANK_BATCH_4,
+  ...EXPANDED_BANK_2000,
 ];

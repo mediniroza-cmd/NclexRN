@@ -4,22 +4,27 @@ import {
   BarChart3,
   BookOpen,
   Clock,
-  Filter,
   Flag,
   FlaskConical,
+  Moon,
   Plus,
   Sparkles,
+  Stethoscope,
+  Sun,
 } from 'lucide-react';
 import { INITIAL_QUESTIONS, NCLEX_CATEGORIES } from './data/nclexData';
 import QuestionCard from './components/QuestionCard';
 import AnalyticsView from './components/AnalyticsView';
 import CalculatorDrawer from './components/CalculatorDrawer';
 import CustomQuestionModal from './components/CustomQuestionModal';
+import CaseStudyView from './components/CaseStudyView';
 
 const STORAGE_KEYS = {
   answers: 'nclex_nexus_answers_v1',
   flags: 'nclex_nexus_flags_v1',
   custom: 'nclex_nexus_custom_v1',
+  cases: 'nclex_nexus_cases_v1',
+  theme: 'nclex_nexus_theme_v1',
 };
 
 function loadJson(key, fallback) {
@@ -35,11 +40,13 @@ export default function App() {
   const [customQuestions, setCustomQuestions] = useState(() => loadJson(STORAGE_KEYS.custom, []));
   const [answers, setAnswers] = useState(() => loadJson(STORAGE_KEYS.answers, {}));
   const [flaggedIds, setFlaggedIds] = useState(() => loadJson(STORAGE_KEYS.flags, []));
+  const [caseProgress, setCaseProgress] = useState(() => loadJson(STORAGE_KEYS.cases, {}));
+  const [theme, setTheme] = useState(() => localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
 
-  const [view, setView] = useState('practice'); // 'practice' | 'analytics'
+  const [view, setView] = useState('cases'); // 'cases' | 'practice' | 'analytics'
   const [mode, setMode] = useState('tutor'); // 'tutor' | 'exam'
   const [selectedCategory, setSelectedCategory] = useState('all');
-  const [filterMode, setFilterMode] = useState('all'); // 'all' | 'flagged' | 'missed' | 'unanswered'
+  const [filterMode, setFilterMode] = useState('all');
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const [isCalcOpen, setIsCalcOpen] = useState(false);
@@ -64,7 +71,17 @@ export default function App() {
   }, [customQuestions]);
 
   useEffect(() => {
-    if (view !== 'practice') return undefined;
+    localStorage.setItem(STORAGE_KEYS.cases, JSON.stringify(caseProgress));
+  }, [caseProgress]);
+
+  useEffect(() => {
+    const isDark = theme === 'dark';
+    document.documentElement.classList.toggle('dark', isDark);
+    localStorage.setItem(STORAGE_KEYS.theme, theme);
+  }, [theme]);
+
+  useEffect(() => {
+    if (view !== 'practice' && view !== 'cases') return undefined;
     const timer = setInterval(() => {
       setElapsedSeconds((prev) => prev + 1);
     }, 1000);
@@ -87,6 +104,12 @@ export default function App() {
 
   const safeIndex = Math.min(currentIndex, Math.max(0, filteredQuestions.length - 1));
   const currentQuestion = filteredQuestions[safeIndex];
+
+  const NAV_PAGE_SIZE = 40;
+  const navPage = Math.floor(safeIndex / NAV_PAGE_SIZE);
+  const navTotalPages = Math.max(1, Math.ceil(filteredQuestions.length / NAV_PAGE_SIZE));
+  const navStart = navPage * NAV_PAGE_SIZE;
+  const navSlice = filteredQuestions.slice(navStart, navStart + NAV_PAGE_SIZE);
 
   const totalAnswered = Object.keys(answers).length;
   const totalCorrect = Object.values(answers).filter((a) => a.isCorrect).length;
@@ -115,163 +138,253 @@ export default function App() {
     setView('practice');
   };
 
+  const handleSaveCaseStep = (caseId, stepIdx, result) => {
+    setCaseProgress((prev) => ({
+      ...prev,
+      [caseId]: {
+        ...(prev[caseId] || {}),
+        [stepIdx]: result,
+      },
+    }));
+  };
+
+  const handleResetCase = (caseId) => {
+    setCaseProgress((prev) => {
+      const next = { ...prev };
+      delete next[caseId];
+      return next;
+    });
+  };
+
   const handleResetProgress = () => {
     setAnswers({});
     setFlaggedIds([]);
+    setCaseProgress({});
     setElapsedSeconds(0);
     setCurrentIndex(0);
   };
 
+  const sectionMeta = {
+    cases: {
+      eyebrow: 'Next Generation NCLEX • Clinical Judgment',
+      title: 'Unfolding Case Studies',
+      subtitle:
+        'Work through realistic multi-step hospital charts as new vitals, labs, and provider orders unfold across all 6 NCSBN CJMM layers.',
+    },
+    practice: {
+      eyebrow: '2026 RN Exam Blueprint • 8 Client Needs',
+      title: 'Practice Question Bank',
+      subtitle:
+        'High-yield priority and SATA questions with clear clinical rationales, test-taking strategies, and instant option strikethrough.',
+    },
+    analytics: {
+      eyebrow: 'Performance Telemetry',
+      title: 'Readiness & Domain Analytics',
+      subtitle:
+        'Track accuracy across all 8 official NCLEX-RN Client Needs categories and jump straight into missed or weak areas.',
+    },
+  }[view];
+
   return (
     <div className="min-h-screen text-slate-100">
-      {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 text-slate-950 shadow-lg shadow-cyan-500/20">
+      {/* Node.js-inspired Frosted Glass Top Navbar */}
+      <header className="glass-nav sticky top-0 z-30">
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+          {/* Brand */}
+          <button
+            onClick={() => setView('cases')}
+            className="flex items-center gap-2.5 text-left transition hover:opacity-90"
+          >
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-400 shadow-inner">
               <Activity className="h-5 w-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-extrabold tracking-tight text-white sm:text-lg">
-                  NCLEX-RN NEXUS
-                </h1>
-                <span className="hidden rounded-md border border-cyan-500/40 bg-cyan-500/10 px-1.5 py-0.5 font-mono text-[10px] font-bold text-cyan-300 sm:inline">
+                <span className="text-[15px] font-bold tracking-tight text-white">
+                  NCLEX-RN Nexus
+                </span>
+                <span className="hidden rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300 sm:inline">
                   2026 NGN
                 </span>
               </div>
-              <p className="hidden text-xs text-slate-400 sm:block">
-                Next Generation Clinical Judgment Practice Platform
-              </p>
             </div>
-          </div>
+          </button>
 
+          {/* Clean Primary Nav Links */}
+          <nav className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 md:flex">
+            {[
+              { id: 'cases', label: 'Case Studies', icon: Stethoscope },
+              { id: 'practice', label: 'Practice Bank', icon: BookOpen },
+              { id: 'analytics', label: `Analytics${totalAnswered ? ` · ${accuracy}%` : ''}`, icon: BarChart3 },
+            ].map((item) => {
+              const Icon = item.icon;
+              const active = view === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setView(item.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                    active
+                      ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
+                      : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right Tools */}
           <div className="flex items-center gap-2">
-            <div className="hidden items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900/90 px-3 py-2 font-mono text-xs text-slate-300 md:flex">
-              <Clock className="h-3.5 w-3.5 text-cyan-400" />
+            <div className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-slate-300 lg:flex">
+              <Clock className="h-3.5 w-3.5 text-emerald-400" />
               {formatTimer(elapsedSeconds)}
             </div>
 
             <button
-              onClick={() => setIsCalcOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3 py-2 text-xs font-semibold text-cyan-200 transition hover:bg-cyan-500/20"
+              onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+              title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-slate-200 transition hover:border-emerald-400/50 hover:bg-emerald-500/10 hover:text-emerald-300"
             >
-              <FlaskConical className="h-4 w-4 text-cyan-400" />
+              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+
+            <button
+              onClick={() => setIsCalcOpen(true)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-slate-100 transition hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-emerald-200"
+            >
+              <FlaskConical className="h-3.5 w-3.5 text-emerald-400" />
               <span>Labs &amp; Calc</span>
             </button>
 
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800"
+              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
             >
-              <Plus className="h-4 w-4 text-indigo-400" />
+              <Plus className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Add Q</span>
             </button>
           </div>
         </div>
+
+        {/* Mobile Nav Strip */}
+        <div className="flex items-center gap-1 overflow-x-auto border-t border-white/[0.06] px-4 py-2 md:hidden">
+          {[
+            { id: 'cases', label: 'Case Studies', icon: Stethoscope },
+            { id: 'practice', label: 'Practice Bank', icon: BookOpen },
+            { id: 'analytics', label: `Analytics (${accuracy}%)`, icon: BarChart3 },
+          ].map((item) => {
+            const Icon = item.icon;
+            const active = view === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => setView(item.id)}
+                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
+                    : 'text-slate-400 hover:text-white'
+                }`}
+              >
+                <Icon className="h-3.5 w-3.5" />
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-6 sm:px-6">
-        {/* Control Strip */}
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800/80 bg-slate-900/60 p-3 backdrop-blur-md">
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={() => setView('practice')}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                view === 'practice'
-                  ? 'bg-cyan-500 text-slate-950 shadow-sm'
-                  : 'text-slate-300 hover:bg-slate-800'
-              }`}
-            >
-              <BookOpen className="h-3.5 w-3.5" />
-              Practice Bank
-            </button>
-            <button
-              onClick={() => setView('analytics')}
-              className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition ${
-                view === 'analytics'
-                  ? 'bg-indigo-500 text-white shadow-sm'
-                  : 'text-slate-300 hover:bg-slate-800'
-              }`}
-            >
-              <BarChart3 className="h-3.5 w-3.5" />
-              Analytics ({accuracy}%)
-            </button>
-          </div>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        {/* Editorial Section Header (Node.js Blog Style) */}
+        <div className="mb-8 border-b border-white/[0.08] pb-6">
+          <p className="mb-2 font-mono text-xs font-medium uppercase tracking-wider text-emerald-400">
+            {sectionMeta.eyebrow}
+          </p>
+          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+            {sectionMeta.title}
+          </h1>
+          <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
+            {sectionMeta.subtitle}
+          </p>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {/* Tutor vs Exam Mode */}
-            <div className="flex rounded-xl border border-slate-800 bg-slate-950 p-0.5 text-xs">
-              <button
-                onClick={() => setMode('tutor')}
-                className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                  mode === 'tutor' ? 'bg-slate-800 text-cyan-300' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Tutor
-              </button>
-              <button
-                onClick={() => setMode('exam')}
-                className={`rounded-lg px-2.5 py-1 font-semibold transition ${
-                  mode === 'exam' ? 'bg-slate-800 text-indigo-300' : 'text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                Exam
-              </button>
-            </div>
-
-            {/* Category Filter */}
-            <div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 px-2.5 py-1.5">
-              <Filter className="h-3.5 w-3.5 text-slate-400" />
-              <select
-                value={selectedCategory}
-                onChange={(e) => {
-                  setSelectedCategory(e.target.value);
-                  setView('practice');
-                }}
-                className="bg-transparent text-xs font-medium text-slate-200 focus:outline-none"
-              >
-                <option value="all" className="bg-slate-900">
-                  All 8 Categories ({allQuestions.length})
-                </option>
-                {NCLEX_CATEGORIES.map((cat) => (
-                  <option key={cat.id} value={cat.id} className="bg-slate-900">
-                    {cat.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            {/* Status Filter */}
-            <div className="flex items-center gap-1">
-              {[
-                { id: 'all', label: 'All' },
-                { id: 'unanswered', label: 'New' },
-                { id: 'missed', label: 'Missed' },
-                { id: 'flagged', label: `Flagged (${flaggedIds.length})` },
-              ].map((f) => (
+          {/* Clean Horizontal Filter Bar for Practice Bank */}
+          {view === 'practice' && (
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              {/* Category Pills */}
+              <div className="flex flex-wrap items-center gap-1.5">
                 <button
-                  key={f.id}
-                  onClick={() => {
-                    setFilterMode(f.id);
-                    setView('practice');
-                  }}
-                  className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
-                    filterMode === f.id
-                      ? 'bg-cyan-500/20 text-cyan-300 ring-1 ring-cyan-500/40'
-                      : 'text-slate-400 hover:bg-slate-800 hover:text-slate-200'
+                  onClick={() => setSelectedCategory('all')}
+                  className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                    selectedCategory === 'all'
+                      ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
+                      : 'border border-white/[0.07] bg-white/[0.02] text-slate-300 hover:bg-white/[0.06]'
                   }`}
                 >
-                  {f.label}
+                  All ({allQuestions.length})
                 </button>
-              ))}
+                {NCLEX_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.id}
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+                      selectedCategory === cat.id
+                        ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
+                        : 'border border-white/[0.07] bg-white/[0.02] text-slate-400 hover:bg-white/[0.06] hover:text-slate-200'
+                    }`}
+                  >
+                    {cat.shortLabel}
+                  </button>
+                ))}
+              </div>
+
+              {/* Mode + Status Controls */}
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex rounded-full border border-white/[0.08] bg-white/[0.03] p-0.5 text-xs">
+                  <button
+                    onClick={() => setMode('tutor')}
+                    className={`rounded-full px-3 py-1 font-semibold transition ${
+                      mode === 'tutor' ? 'bg-emerald-500/25 text-emerald-200' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Tutor
+                  </button>
+                  <button
+                    onClick={() => setMode('exam')}
+                    className={`rounded-full px-3 py-1 font-semibold transition ${
+                      mode === 'exam' ? 'bg-sky-500/25 text-sky-200' : 'text-slate-400 hover:text-white'
+                    }`}
+                  >
+                    Exam
+                  </button>
+                </div>
+
+                <select
+                  value={filterMode}
+                  onChange={(e) => setFilterMode(e.target.value)}
+                  className="rounded-full border border-white/[0.1] bg-[#121824] px-3 py-1.5 text-xs font-medium text-slate-200 focus:border-emerald-400 focus:outline-none"
+                >
+                  <option value="all">Status: All</option>
+                  <option value="unanswered">Status: Unanswered</option>
+                  <option value="missed">Status: Missed</option>
+                  <option value="flagged">Status: Flagged ({flaggedIds.length})</option>
+                </select>
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
-        {/* Main View */}
-        {view === 'analytics' ? (
+        {/* Active View */}
+        {view === 'cases' ? (
+          <CaseStudyView
+            caseProgress={caseProgress}
+            onSaveStep={handleSaveCaseStep}
+            onResetCase={handleResetCase}
+          />
+        ) : view === 'analytics' ? (
           <AnalyticsView
             questions={allQuestions}
             answers={answers}
@@ -288,25 +401,25 @@ export default function App() {
             onResetProgress={handleResetProgress}
           />
         ) : filteredQuestions.length === 0 ? (
-          <div className="rounded-2xl border border-slate-800 bg-slate-900/70 p-10 text-center">
-            <Sparkles className="mx-auto mb-3 h-8 w-8 text-cyan-400" />
-            <h2 className="text-base font-bold text-slate-100">No questions match this filter</h2>
-            <p className="mt-1 text-sm text-slate-400">
-              Try switching back to All Categories or clearing the status filter.
+          <div className="glass-panel p-12 text-center">
+            <Sparkles className="mx-auto mb-3 h-8 w-8 text-emerald-400" />
+            <h2 className="text-lg font-bold text-white">No questions match this filter</h2>
+            <p className="mt-1.5 text-sm text-slate-400">
+              Clear your category or status filter to view all {allQuestions.length} NCLEX-RN questions.
             </p>
             <button
               onClick={() => {
                 setSelectedCategory('all');
                 setFilterMode('all');
               }}
-              className="mt-4 rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110"
+              className="mt-5 rounded-full bg-emerald-500 px-5 py-2 text-xs font-bold text-slate-950 transition hover:bg-emerald-400"
             >
               Show All Questions
             </button>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
-            <div className="lg:col-span-3">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <div className="lg:col-span-9">
               <QuestionCard
                 question={currentQuestion}
                 index={safeIndex}
@@ -323,38 +436,66 @@ export default function App() {
               />
             </div>
 
-            {/* Question Navigator Sidebar */}
-            <aside className="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-4 backdrop-blur-md">
-              <div className="mb-3 flex items-center justify-between">
+            {/* Clean Glassy Question Navigator */}
+            <aside className="glass-panel h-fit p-5 lg:col-span-3">
+              <div className="mb-3.5 flex items-center justify-between">
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400">
-                  Question Grid
+                  Navigator
                 </h3>
-                <span className="font-mono text-xs text-cyan-300">
+                <span className="font-mono text-xs font-medium text-emerald-300">
                   {totalAnswered}/{allQuestions.length}
                 </span>
               </div>
 
-              <div className="grid grid-cols-6 gap-1.5 sm:grid-cols-8 lg:grid-cols-4">
-                {filteredQuestions.map((q, idx) => {
+              <div className="mb-3 flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                <button
+                  type="button"
+                  disabled={navPage === 0}
+                  onClick={() => setCurrentIndex(Math.max(0, (navPage - 1) * NAV_PAGE_SIZE))}
+                  className="rounded-lg border border-white/[0.1] bg-white/[0.03] px-2 py-1 font-semibold transition hover:border-emerald-400/40 hover:text-white disabled:opacity-35"
+                >
+                  Prev
+                </button>
+                <span className="font-mono">
+                  {navStart + 1}–{Math.min(navStart + NAV_PAGE_SIZE, filteredQuestions.length)} / {filteredQuestions.length}
+                </span>
+                <button
+                  type="button"
+                  disabled={navPage >= navTotalPages - 1}
+                  onClick={() =>
+                    setCurrentIndex(
+                      Math.min(filteredQuestions.length - 1, (navPage + 1) * NAV_PAGE_SIZE)
+                    )
+                  }
+                  className="rounded-lg border border-white/[0.1] bg-white/[0.03] px-2 py-1 font-semibold transition hover:border-emerald-400/40 hover:text-white disabled:opacity-35"
+                >
+                  Next
+                </button>
+              </div>
+
+              <div className="grid max-h-[360px] grid-cols-6 gap-1.5 overflow-y-auto pr-1 sm:grid-cols-8 lg:grid-cols-4">
+                {navSlice.map((q, offset) => {
+                  const idx = navStart + offset;
                   const ans = answers[q.id];
                   const isFlag = flaggedIds.includes(q.id);
                   const isCurrent = idx === safeIndex;
 
-                  let btnStyle = 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-600';
+                  let btnStyle =
+                    'border-white/[0.08] bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-white';
                   if (ans && mode === 'tutor') {
                     btnStyle = ans.isCorrect
                       ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
                       : 'border-rose-500/40 bg-rose-500/15 text-rose-300';
                   } else if (ans) {
-                    btnStyle = 'border-indigo-500/40 bg-indigo-500/15 text-indigo-300';
+                    btnStyle = 'border-sky-500/40 bg-sky-500/15 text-sky-300';
                   }
 
                   return (
                     <button
                       key={q.id}
                       onClick={() => setCurrentIndex(idx)}
-                      className={`relative flex h-9 items-center justify-center rounded-lg border font-mono text-xs font-bold transition ${btnStyle} ${
-                        isCurrent ? 'ring-2 ring-cyan-400' : ''
+                      className={`relative flex h-9 items-center justify-center rounded-xl border font-mono text-xs font-semibold transition ${btnStyle} ${
+                        isCurrent ? 'ring-2 ring-emerald-400' : ''
                       }`}
                     >
                       {idx + 1}
@@ -366,10 +507,10 @@ export default function App() {
                 })}
               </div>
 
-              <div className="mt-4 space-y-1.5 border-t border-slate-800 pt-3 text-[11px] text-slate-400">
+              <div className="mt-5 space-y-2 border-t border-white/[0.08] pt-4 text-xs text-slate-400">
                 <div className="flex items-center justify-between">
                   <span>Accuracy</span>
-                  <span className="font-mono font-semibold text-cyan-300">{accuracy}%</span>
+                  <span className="font-mono font-semibold text-emerald-300">{accuracy}%</span>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>Flagged</span>

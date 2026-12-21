@@ -69,47 +69,42 @@ export default function QuestionCard({
   };
 
   const difficultyStyles = {
-    Easy: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-    Medium: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
-    Hard: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+    Easy: 'border-emerald-400/30 bg-emerald-500/10 text-emerald-300',
+    Medium: 'border-amber-400/30 bg-amber-500/10 text-amber-300',
+    Hard: 'border-rose-400/30 bg-rose-500/10 text-rose-300',
   };
 
   return (
-    <div className="rounded-2xl border border-slate-800/90 bg-slate-900/75 p-5 shadow-xl backdrop-blur-md sm:p-7">
+    <div className="glass-panel p-6 sm:p-8">
       {/* Meta Row */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-lg bg-slate-800 px-2.5 py-1 font-mono text-xs font-semibold text-slate-300">
+          <span className="rounded-full border border-white/[0.1] bg-white/[0.04] px-3 py-1 font-mono text-xs font-semibold text-slate-200">
             Q{index + 1} / {total}
           </span>
-          <span className="rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1 text-xs font-semibold text-cyan-300">
+          <span className="rounded-full border border-emerald-400/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-300">
             {categoryObj?.label || question.category}
           </span>
           <span
-            className={`rounded-lg border px-2.5 py-1 text-xs font-semibold ${
+            className={`rounded-full border px-3 py-1 text-xs font-semibold ${
               difficultyStyles[question.difficulty] || difficultyStyles.Medium
             }`}
           >
             {question.difficulty}
           </span>
           {question.type === 'sata' && (
-            <span className="rounded-lg border border-indigo-500/30 bg-indigo-500/15 px-2.5 py-1 text-xs font-semibold text-indigo-300">
+            <span className="rounded-full border border-sky-400/30 bg-sky-500/10 px-3 py-1 text-xs font-semibold text-sky-300">
               SATA (NGN)
-            </span>
-          )}
-          {question.cjmmStep && (
-            <span className="hidden rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1 text-xs text-slate-300 sm:inline-flex">
-              CJMM: {question.cjmmStep}
             </span>
           )}
         </div>
 
         <button
           onClick={() => onToggleFlag(question.id)}
-          className={`flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition ${
             isFlagged
-              ? 'border-amber-500/50 bg-amber-500/15 text-amber-300'
-              : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:border-slate-700 hover:text-slate-200'
+              ? 'border-amber-400/50 bg-amber-500/15 text-amber-200'
+              : 'border-white/[0.08] bg-white/[0.02] text-slate-400 hover:border-white/20 hover:text-slate-200'
           }`}
         >
           <Flag className="h-3.5 w-3.5" />
@@ -118,32 +113,32 @@ export default function QuestionCard({
       </div>
 
       {/* Stem */}
-      <h2 className="mb-6 text-base font-medium leading-relaxed text-slate-100 sm:text-lg">
+      <h2 className="mb-7 text-base font-semibold leading-8 text-white sm:text-[19px]">
         {question.stem}
       </h2>
 
       {/* Options */}
-      <div className="space-y-2.5">
+      <div className="space-y-3">
         {question.options.map((opt, idx) => {
           const isSelected = selected.includes(idx);
           const isCorrectOption = question.correct.includes(idx);
           const isStruck = struckOut.includes(idx);
 
           let cardClass =
-            'border-slate-800 bg-slate-950/60 hover:border-slate-700 hover:bg-slate-900/90 text-slate-200';
+            'border-white/[0.14] bg-white/[0.055] text-slate-100 hover:border-emerald-400/40 hover:bg-white/[0.09]';
 
           if (showFeedback) {
             if (isCorrectOption && isSelected) {
-              cardClass = 'border-emerald-500/70 bg-emerald-500/15 text-emerald-100';
+              cardClass = 'border-emerald-400/65 bg-emerald-500/15 text-emerald-50';
             } else if (isCorrectOption && !isSelected) {
-              cardClass = 'border-emerald-500/50 bg-emerald-500/10 text-emerald-200 border-dashed';
+              cardClass = 'border-emerald-400/45 border-dashed bg-emerald-500/10 text-emerald-100';
             } else if (!isCorrectOption && isSelected) {
-              cardClass = 'border-rose-500/70 bg-rose-500/15 text-rose-100';
+              cardClass = 'border-rose-400/65 bg-rose-500/15 text-rose-50';
             } else {
-              cardClass = 'border-slate-800/60 bg-slate-950/40 text-slate-400';
+              cardClass = 'border-white/[0.05] bg-white/[0.01] text-slate-500';
             }
           } else if (isSelected) {
-            cardClass = 'border-cyan-500/80 bg-cyan-500/15 text-cyan-50 ring-1 ring-cyan-500/30';
+            cardClass = 'border-emerald-400/75 bg-emerald-500/15 text-white ring-1 ring-emerald-400/30';
           }
 
           return (
@@ -158,23 +153,23 @@ export default function QuestionCard({
                   toggleOption(idx);
                 }
               }}
-              className={`group flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl border p-3.5 text-left transition ${cardClass} ${
+              className={`group flex w-full cursor-pointer items-start justify-between gap-3 rounded-xl border p-4 text-left transition ${cardClass} ${
                 isSubmitted ? 'cursor-default' : ''
               }`}
             >
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3.5">
                 <div
-                  className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center border text-xs font-bold ${
-                    question.type === 'sata' ? 'rounded-md' : 'rounded-full'
+                  className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center border font-mono text-xs font-bold ${
+                    question.type === 'sata' ? 'rounded-lg' : 'rounded-full'
                   } ${
                     isSelected
-                      ? 'border-cyan-400 bg-cyan-500 text-slate-950'
-                      : 'border-slate-600 bg-slate-900 text-slate-400'
+                      ? 'border-emerald-400 bg-emerald-400 text-slate-950'
+                      : 'border-slate-600 bg-black/30 text-slate-400'
                   }`}
                 >
                   {String.fromCharCode(65 + idx)}
                 </div>
-                <span className={`text-sm leading-relaxed sm:text-[15px] ${isStruck ? 'line-through opacity-45' : ''}`}>
+                <span className={`text-[15px] leading-relaxed ${isStruck ? 'line-through opacity-40' : ''}`}>
                   {opt}
                 </span>
               </div>
@@ -191,10 +186,10 @@ export default function QuestionCard({
                     type="button"
                     onClick={(e) => toggleStrike(e, idx)}
                     title="Cross out option"
-                    className={`rounded-md p-1 transition ${
+                    className={`rounded-lg p-1.5 transition ${
                       isStruck
-                        ? 'bg-slate-800 text-cyan-400'
-                        : 'text-slate-600 opacity-0 hover:bg-slate-800 hover:text-slate-300 group-hover:opacity-100'
+                        ? 'bg-white/10 text-emerald-300'
+                        : 'text-slate-500 opacity-0 hover:bg-white/10 hover:text-slate-200 group-hover:opacity-100'
                     }`}
                   >
                     <Strikethrough className="h-4 w-4" />
@@ -207,11 +202,11 @@ export default function QuestionCard({
       </div>
 
       {/* Action Footer */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-slate-800/80 pt-5">
+      <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-6">
         <button
           onClick={onPrev}
           disabled={index === 0}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/70 px-4 py-2.5 text-sm font-semibold text-slate-300 transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-40"
+          className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.03] px-4 py-2 text-xs font-semibold text-slate-200 transition hover:bg-white/[0.08] disabled:cursor-not-allowed disabled:opacity-35"
         >
           <ChevronLeft className="h-4 w-4" />
           Previous
@@ -222,7 +217,7 @@ export default function QuestionCard({
             <button
               onClick={handleSubmit}
               disabled={selected.length === 0}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-lg shadow-cyan-500/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-full bg-emerald-500 px-6 py-2 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-40"
             >
               {mode === 'tutor' ? 'Check Answer' : 'Lock Answer'}
             </button>
@@ -230,7 +225,7 @@ export default function QuestionCard({
           <button
             onClick={onNext}
             disabled={index === total - 1}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 bg-slate-800/80 px-4 py-2.5 text-sm font-semibold text-slate-100 transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.14] bg-white/[0.06] px-4 py-2 text-xs font-semibold text-white transition hover:bg-white/[0.12] disabled:cursor-not-allowed disabled:opacity-35"
           >
             Next
             <ChevronRight className="h-4 w-4" />
@@ -238,13 +233,13 @@ export default function QuestionCard({
         </div>
       </div>
 
-      {/* Clinical Rationale (Tutor Mode) */}
+      {/* Clinical Rationale */}
       {showFeedback && (
         <div
-          className={`mt-6 rounded-xl border p-4 sm:p-5 ${
+          className={`mt-6 rounded-2xl border p-5 ${
             savedAnswer.isCorrect
-              ? 'border-emerald-500/30 bg-emerald-500/10'
-              : 'border-rose-500/30 bg-rose-500/10'
+              ? 'border-emerald-400/30 bg-emerald-500/[0.08]'
+              : 'border-rose-400/30 bg-rose-500/[0.08]'
           }`}
         >
           <div className="mb-2 flex items-center gap-2">
@@ -255,18 +250,18 @@ export default function QuestionCard({
             )}
             <h3
               className={`text-sm font-bold ${
-                savedAnswer.isCorrect ? 'text-emerald-300' : 'text-rose-300'
+                savedAnswer.isCorrect ? 'text-emerald-200' : 'text-rose-200'
               }`}
             >
               {savedAnswer.isCorrect ? 'Correct Clinical Judgment' : 'Review Clinical Rationale'}
             </h3>
           </div>
-          <p className="text-sm leading-relaxed text-slate-200">{question.rationale}</p>
+          <p className="text-[14px] leading-7 text-slate-200">{question.rationale}</p>
 
           {question.strategy && (
-            <div className="mt-3 flex items-start gap-2 rounded-lg border border-slate-800/80 bg-slate-950/60 p-3">
+            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-black/30 p-3.5">
               <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-              <p className="text-xs leading-relaxed text-slate-300">
+              <p className="text-xs leading-6 text-slate-300">
                 <span className="font-semibold text-amber-300">NGN Strategy: </span>
                 {question.strategy}
               </p>
@@ -275,11 +270,10 @@ export default function QuestionCard({
         </div>
       )}
 
-      {/* Exam Mode Locked Notice */}
       {isSubmitted && mode === 'exam' && (
-        <div className="mt-5 flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-500/10 px-4 py-3 text-xs text-indigo-200">
-          <Sparkles className="h-4 w-4 shrink-0 text-indigo-400" />
-          Answer recorded in Timed Exam Mode. Switch to Tutor Mode or open Analytics to review rationales.
+        <div className="mt-5 flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-500/10 px-4 py-3 text-xs text-sky-200">
+          <Sparkles className="h-4 w-4 shrink-0 text-sky-400" />
+          Answer saved in Exam Mode. Switch to Tutor Mode or open Analytics to review rationales.
         </div>
       )}
     </div>
