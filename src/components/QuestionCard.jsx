@@ -34,6 +34,7 @@ export default function QuestionCard({
   const isSubmitted = Boolean(savedAnswer);
   const showFeedback = isSubmitted && mode === 'tutor';
   const categoryObj = NCLEX_CATEGORIES.find((c) => c.id === question.category);
+  const correctLetters = question.correct.map((i) => String.fromCharCode(65 + i)).join(', ');
 
   const toggleOption = (idx) => {
     if (isSubmitted) return;
@@ -65,6 +66,7 @@ export default function QuestionCard({
     onSubmitAnswer(question.id, {
       selected: sortedSelected,
       isCorrect,
+      timestamp: Date.now(),
     });
   };
 
@@ -112,8 +114,57 @@ export default function QuestionCard({
         </button>
       </div>
 
+      {/* Top-Anchored Result & Clinical Rationale (visible immediately with zero scrolling down) */}
+      {showFeedback && (
+        <div
+          className={`focus-animate mb-6 rounded-2xl border p-4 sm:p-5 ${
+            savedAnswer.isCorrect ? 'state-correct' : 'state-wrong'
+          }`}
+        >
+          <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              {savedAnswer.isCorrect ? (
+                <CheckCircle2 className="h-5 w-5 text-[#059669] dark:text-[#34d399]" />
+              ) : (
+                <XCircle className="h-5 w-5 text-[#f43f5e] dark:text-[#fb7185]" />
+              )}
+              <h3
+                className={`font-editorial text-lg font-semibold italic ${
+                  savedAnswer.isCorrect
+                    ? 'text-[#059669] dark:text-[#34d399]'
+                    : 'text-[#f43f5e] dark:text-[#fb7185]'
+                }`}
+              >
+                {savedAnswer.isCorrect ? 'Correct Clinical Judgment' : 'Review Clinical Rationale'}
+              </h3>
+            </div>
+            <span className="rounded-full border border-white/30 bg-white/50 px-2.5 py-0.5 text-xs font-semibold text-slate-200 dark:bg-black/25">
+              Answer: {correctLetters}
+            </span>
+          </div>
+          <p className="text-[14px] leading-relaxed text-slate-200">{question.rationale}</p>
+
+          {question.strategy && (
+            <div className="mt-3 flex items-start gap-2 rounded-xl border border-white/20 bg-white/45 p-3 dark:bg-black/25">
+              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+              <p className="text-xs leading-relaxed text-slate-300">
+                <span className="font-semibold text-cyan-300">NGN Strategy: </span>
+                {question.strategy}
+              </p>
+            </div>
+          )}
+        </div>
+      )}
+
+      {isSubmitted && mode === 'exam' && (
+        <div className="mb-5 flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-500/10 px-4 py-3 text-xs text-sky-200">
+          <Sparkles className="h-4 w-4 shrink-0 text-sky-400" />
+          Answer saved in Exam Mode. Switch to Tutor Mode or open Stats to review rationales.
+        </div>
+      )}
+
       {/* Stem */}
-      <h2 className="mb-7 text-base font-semibold leading-8 text-white sm:text-[19px]">
+      <h2 className="mb-6 text-base font-semibold leading-8 text-white sm:text-[19px]">
         {question.stem}
       </h2>
 
@@ -129,13 +180,13 @@ export default function QuestionCard({
 
           if (showFeedback) {
             if (isCorrectOption && isSelected) {
-              cardClass = 'border-emerald-400/65 bg-emerald-500/15 text-emerald-50';
+              cardClass = 'state-correct text-slate-100';
             } else if (isCorrectOption && !isSelected) {
-              cardClass = 'border-emerald-400/45 border-dashed bg-emerald-500/10 text-emerald-100';
+              cardClass = 'state-correct border-dashed text-slate-100';
             } else if (!isCorrectOption && isSelected) {
-              cardClass = 'border-rose-400/65 bg-rose-500/15 text-rose-50';
+              cardClass = 'state-wrong text-slate-100';
             } else {
-              cardClass = 'border-white/[0.05] bg-white/[0.01] text-slate-500';
+              cardClass = 'border-white/[0.05] bg-white/[0.01] text-slate-500 opacity-50';
             }
           } else if (isSelected) {
             cardClass = 'border-emerald-400/75 bg-emerald-500/15 text-white ring-1 ring-emerald-400/30';
@@ -176,10 +227,10 @@ export default function QuestionCard({
 
               <div className="flex shrink-0 items-center gap-1.5">
                 {showFeedback && isCorrectOption && (
-                  <CheckCircle2 className="h-5 w-5 text-emerald-400" />
+                  <CheckCircle2 className="h-5 w-5 text-[#059669] dark:text-[#34d399]" />
                 )}
                 {showFeedback && !isCorrectOption && isSelected && (
-                  <XCircle className="h-5 w-5 text-rose-400" />
+                  <XCircle className="h-5 w-5 text-[#f43f5e] dark:text-[#fb7185]" />
                 )}
                 {!isSubmitted && (
                   <button
@@ -232,50 +283,6 @@ export default function QuestionCard({
           </button>
         </div>
       </div>
-
-      {/* Clinical Rationale */}
-      {showFeedback && (
-        <div
-          className={`mt-6 rounded-2xl border p-5 ${
-            savedAnswer.isCorrect
-              ? 'border-emerald-400/30 bg-emerald-500/[0.08]'
-              : 'border-rose-400/30 bg-rose-500/[0.08]'
-          }`}
-        >
-          <div className="mb-2 flex items-center gap-2">
-            {savedAnswer.isCorrect ? (
-              <CheckCircle2 className="h-5 w-5 text-emerald-400" />
-            ) : (
-              <XCircle className="h-5 w-5 text-rose-400" />
-            )}
-            <h3
-              className={`text-sm font-bold ${
-                savedAnswer.isCorrect ? 'text-emerald-200' : 'text-rose-200'
-              }`}
-            >
-              {savedAnswer.isCorrect ? 'Correct Clinical Judgment' : 'Review Clinical Rationale'}
-            </h3>
-          </div>
-          <p className="text-[14px] leading-7 text-slate-200">{question.rationale}</p>
-
-          {question.strategy && (
-            <div className="mt-4 flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-black/30 p-3.5">
-              <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-              <p className="text-xs leading-6 text-slate-300">
-                <span className="font-semibold text-amber-300">NGN Strategy: </span>
-                {question.strategy}
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-
-      {isSubmitted && mode === 'exam' && (
-        <div className="mt-5 flex items-center gap-2 rounded-xl border border-sky-400/30 bg-sky-500/10 px-4 py-3 text-xs text-sky-200">
-          <Sparkles className="h-4 w-4 shrink-0 text-sky-400" />
-          Answer saved in Exam Mode. Switch to Tutor Mode or open Analytics to review rationales.
-        </div>
-      )}
     </div>
   );
 }

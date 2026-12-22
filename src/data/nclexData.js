@@ -2,8 +2,6 @@ import { QUESTION_BANK_BATCH_1 } from './questionBankBatch1';
 import { QUESTION_BANK_BATCH_2 } from './questionBankBatch2';
 import { QUESTION_BANK_BATCH_3 } from './questionBankBatch3';
 import { QUESTION_BANK_BATCH_4 } from './questionBankBatch4';
-import EXPANDED_BANK_2000 from './nclexBank2000.json';
-import EXPANDED_BANK_EXTRA_1000 from './nclexBankExtra1000.json';
 
 export const NCLEX_CATEGORIES = [
   { id: 'management-of-care', label: 'Management of Care', shortLabel: 'Mgmt of Care', weight: '15–21%', color: 'cyan' },
@@ -654,6 +652,19 @@ export const INITIAL_QUESTIONS = [
   ...QUESTION_BANK_BATCH_2,
   ...QUESTION_BANK_BATCH_3,
   ...QUESTION_BANK_BATCH_4,
-  ...EXPANDED_BANK_2000,
-  ...EXPANDED_BANK_EXTRA_1000,
 ];
+
+let expandedBankPromise = null;
+
+export function loadExpandedQuestionBanks() {
+  if (!expandedBankPromise) {
+    expandedBankPromise = Promise.all([
+      import('./nclexBank2000.json'),
+      import('./nclexBankExtra1000.json'),
+    ]).then(([bank2000, bankExtra1000]) => [
+      ...(bank2000.default || []),
+      ...(bankExtra1000.default || []),
+    ]);
+  }
+  return expandedBankPromise;
+}

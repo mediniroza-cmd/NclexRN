@@ -406,6 +406,50 @@ export default function CaseStudyView({ caseProgress, onSaveStep, onResetCase })
             </span>
           </div>
 
+          {/* Top-Anchored Step Result & Rationale (no downward scrolling needed) */}
+          {isSubmitted && (
+            <div
+              className={`focus-animate mb-5 rounded-2xl border p-4 sm:p-5 ${
+                savedAnswer.isFullCredit ? 'state-correct' : 'state-wrong'
+              }`}
+            >
+              <div className="mb-2 flex items-center gap-2">
+                {savedAnswer.isFullCredit ? (
+                  <CheckCircle2 className="h-4 w-4 text-[#059669] dark:text-[#34d399]" />
+                ) : (
+                  <Sparkles className="h-4 w-4 text-amber-400" />
+                )}
+                <span className="text-xs font-bold uppercase tracking-wider text-white">
+                  Step Score: {savedAnswer.earned} / {savedAnswer.max} pts
+                </span>
+              </div>
+              <p className="text-[14px] leading-relaxed text-slate-200">{currentStep.rationale}</p>
+              <div className="mt-3 flex items-start gap-2 rounded-xl border border-white/20 bg-white/45 p-3 dark:bg-black/25">
+                <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-300" />
+                <p className="text-xs leading-relaxed text-slate-300">
+                  <span className="font-semibold text-cyan-300">Clinical Takeaway: </span>
+                  {currentStep.takeaway}
+                </p>
+              </div>
+            </div>
+          )}
+
+          {completedStepCount === activeCase.steps.length && stepIdx === activeCase.steps.length - 1 && (
+            <div className="mb-5 flex items-center gap-3.5 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4">
+              <Award className="h-6 w-6 shrink-0 text-emerald-300" />
+              <div>
+                <div className="text-sm font-bold text-white">
+                  Case Study Complete — {totalEarned}/{totalMax} pts ({casePercent}%)
+                </div>
+                <div className="text-xs text-slate-300">
+                  {casePercent >= 75
+                    ? 'Strong NGN clinical judgment across all 6 CJMM steps.'
+                    : 'Review the clinical rationales and retry to master every cue.'}
+                </div>
+              </div>
+            </div>
+          )}
+
           <h3 className="mb-6 text-base font-semibold leading-7 text-white sm:text-[18px]">
             {currentStep.stem}
           </h3>
@@ -465,52 +509,7 @@ export default function CaseStudyView({ caseProgress, onSaveStep, onResetCase })
             })}
           </div>
 
-          {/* Rationale */}
-          {isSubmitted && (
-            <div
-              className={`mt-6 rounded-2xl border p-5 ${
-                savedAnswer.isFullCredit
-                  ? 'border-emerald-400/30 bg-emerald-500/[0.08]'
-                  : 'border-amber-400/30 bg-amber-500/[0.08]'
-              }`}
-            >
-              <div className="mb-2 flex items-center gap-2">
-                {savedAnswer.isFullCredit ? (
-                  <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                ) : (
-                  <Sparkles className="h-4 w-4 text-amber-400" />
-                )}
-                <span className="text-xs font-bold uppercase tracking-wider text-white">
-                  Step Score: {savedAnswer.earned} / {savedAnswer.max} pts
-                </span>
-              </div>
-              <p className="text-[14px] leading-7 text-slate-200">{currentStep.rationale}</p>
-              <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-white/[0.08] bg-black/30 p-3.5">
-                <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-400" />
-                <p className="text-xs leading-6 text-slate-300">
-                  <span className="font-semibold text-amber-300">Clinical Takeaway: </span>
-                  {currentStep.takeaway}
-                </p>
-              </div>
-            </div>
-          )}
 
-          {/* Completion Card */}
-          {completedStepCount === activeCase.steps.length && stepIdx === activeCase.steps.length - 1 && (
-            <div className="mt-5 flex items-center gap-3.5 rounded-2xl border border-emerald-400/40 bg-emerald-500/10 p-4">
-              <Award className="h-6 w-6 shrink-0 text-emerald-300" />
-              <div>
-                <div className="text-sm font-bold text-white">
-                  Case Study Complete — {totalEarned}/{totalMax} pts ({casePercent}%)
-                </div>
-                <div className="text-xs text-slate-300">
-                  {casePercent >= 75
-                    ? 'Strong NGN clinical judgment across all 6 CJMM steps.'
-                    : 'Review the clinical rationales and retry to master every cue.'}
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* Footer Navigation */}
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-6">

@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Calculator, ChevronRight, Delete, Droplets, Pill, X } from 'lucide-react';
+import React, { useState } from 'react';
+import { Calculator, Delete, Droplets, Pill, X } from 'lucide-react';
 
 function compute(a, b, op) {
   const x = parseFloat(a);
@@ -14,10 +14,7 @@ function compute(a, b, op) {
   return String(parseFloat(res.toFixed(6)));
 }
 
-export default function SideCalculator() {
-  const [isOpen, setIsOpen] = useState(() =>
-    typeof window !== 'undefined' ? window.innerWidth >= 1280 : false
-  );
+export default function SideCalculator({ isOpen, onClose }) {
   const [tab, setTab] = useState('basic'); // 'basic' | 'clinical'
 
   // Standard 4-function NCLEX calculator state
@@ -34,15 +31,7 @@ export default function SideCalculator() {
   const [mins, setMins] = useState('');
   const [gttFactor, setGttFactor] = useState('15');
 
-  useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth < 768) {
-        setIsOpen(false);
-      }
-    };
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
-  }, []);
+  if (!isOpen) return null;
 
   const inputDigit = (d) => {
     if (display === 'Error' || resetNext) {
@@ -119,25 +108,10 @@ export default function SideCalculator() {
       ? Math.round((Number(volMl) * Number(gttFactor)) / Number(mins))
       : null;
 
-  if (!isOpen) {
-    return (
-      <button
-        type="button"
-        onClick={() => setIsOpen(true)}
-        aria-label="Open side calculator"
-        title="Open Calculator"
-        className="glass-dock fixed bottom-24 right-3 z-30 flex items-center gap-2 rounded-full px-3.5 py-2.5 text-xs font-semibold text-emerald-300 transition hover:scale-105 md:bottom-auto md:right-0 md:top-1/2 md:-translate-y-1/2 md:flex-col md:rounded-l-2xl md:rounded-r-none md:border-r-0 md:px-2.5 md:py-4"
-      >
-        <Calculator className="h-4 w-4" />
-        <span className="md:text-[11px] md:[writing-mode:vertical-rl]">Calc</span>
-      </button>
-    );
-  }
-
   return (
     <aside
-      aria-label="Side Calculator"
-      className="glass-panel fixed bottom-24 right-3 z-30 w-[276px] overflow-hidden shadow-2xl md:bottom-auto md:right-4 md:top-24"
+      aria-label="Calculator"
+      className="focus-animate glass-panel fixed bottom-24 right-3 z-40 w-[284px] overflow-hidden shadow-2xl md:bottom-auto md:right-5 md:top-20"
     >
       {/* Header */}
       <div className="flex items-center justify-between border-b border-white/25 px-4 py-3">
@@ -152,13 +126,11 @@ export default function SideCalculator() {
 
         <button
           type="button"
-          onClick={() => setIsOpen(false)}
-          aria-label="Minimize calculator"
-          title="Minimize to side"
+          onClick={onClose}
+          aria-label="Close calculator"
           className="inline-flex h-7 w-7 items-center justify-center rounded-full text-slate-400 transition hover:bg-white/20 hover:text-white"
         >
-          <ChevronRight className="hidden h-4 w-4 md:block" />
-          <X className="h-4 w-4 md:hidden" />
+          <X className="h-4 w-4" />
         </button>
       </div>
 
