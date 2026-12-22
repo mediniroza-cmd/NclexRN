@@ -4,6 +4,7 @@ import {
   BarChart3,
   BookOpen,
   Clock,
+  Crosshair,
   Flag,
   FlaskConical,
   Moon,
@@ -18,6 +19,7 @@ import AnalyticsView from './components/AnalyticsView';
 import CalculatorDrawer from './components/CalculatorDrawer';
 import CustomQuestionModal from './components/CustomQuestionModal';
 import CaseStudyView from './components/CaseStudyView';
+import FocusView from './components/FocusView';
 
 const STORAGE_KEYS = {
   answers: 'nclex_nexus_answers_v1',
@@ -43,7 +45,7 @@ export default function App() {
   const [caseProgress, setCaseProgress] = useState(() => loadJson(STORAGE_KEYS.cases, {}));
   const [theme, setTheme] = useState(() => localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
 
-  const [view, setView] = useState('cases'); // 'cases' | 'practice' | 'analytics'
+  const [view, setView] = useState('focus'); // 'focus' | 'cases' | 'practice' | 'analytics'
   const [mode, setMode] = useState('tutor'); // 'tutor' | 'exam'
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [filterMode, setFilterMode] = useState('all');
@@ -165,6 +167,7 @@ export default function App() {
   };
 
   const sectionMeta = {
+    focus: null,
     cases: {
       eyebrow: 'Next Generation NCLEX • Clinical Judgment',
       title: 'Unfolding Case Studies',
@@ -211,8 +214,9 @@ export default function App() {
           </button>
 
           {/* Clean Primary Nav Links */}
-          <nav className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] p-1 md:flex">
+          <nav className="hidden items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.03] p-1 md:flex">
             {[
+              { id: 'focus', label: 'Focus', icon: Crosshair },
               { id: 'cases', label: 'Case Studies', icon: Stethoscope },
               { id: 'practice', label: 'Practice Bank', icon: BookOpen },
               { id: 'analytics', label: `Analytics${totalAnswered ? ` · ${accuracy}%` : ''}`, icon: BarChart3 },
@@ -225,7 +229,7 @@ export default function App() {
                   onClick={() => setView(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                     active
-                      ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
+                      ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/45 shadow-[0_0_20px_-8px_rgba(16,185,129,0.75)]'
                       : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
                   }`}
                 >
@@ -236,12 +240,14 @@ export default function App() {
             })}
           </nav>
 
-          {/* Right Tools */}
+          {/* Right Tools (minimal in Focus mode) */}
           <div className="flex items-center gap-2">
-            <div className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-slate-300 lg:flex">
-              <Clock className="h-3.5 w-3.5 text-emerald-400" />
-              {formatTimer(elapsedSeconds)}
-            </div>
+            {view !== 'focus' && (
+              <div className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-slate-300 lg:flex">
+                <Clock className="h-3.5 w-3.5 text-emerald-400" />
+                {formatTimer(elapsedSeconds)}
+              </div>
+            )}
 
             <button
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
@@ -252,27 +258,32 @@ export default function App() {
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            <button
-              onClick={() => setIsCalcOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-slate-100 transition hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-emerald-200"
-            >
-              <FlaskConical className="h-3.5 w-3.5 text-emerald-400" />
-              <span>Labs &amp; Calc</span>
-            </button>
+            {view !== 'focus' && (
+              <>
+                <button
+                  onClick={() => setIsCalcOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-slate-100 transition hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-emerald-200"
+                >
+                  <FlaskConical className="h-3.5 w-3.5 text-emerald-400" />
+                  <span>Labs &amp; Calc</span>
+                </button>
 
-            <button
-              onClick={() => setIsAddModalOpen(true)}
-              className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
-            >
-              <Plus className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Add Q</span>
-            </button>
+                <button
+                  onClick={() => setIsAddModalOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  <span className="hidden sm:inline">Add Q</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
 
         {/* Mobile Nav Strip */}
         <div className="flex items-center gap-1 overflow-x-auto border-t border-white/[0.06] px-4 py-2 md:hidden">
           {[
+            { id: 'focus', label: 'Focus', icon: Crosshair },
             { id: 'cases', label: 'Case Studies', icon: Stethoscope },
             { id: 'practice', label: 'Practice Bank', icon: BookOpen },
             { id: 'analytics', label: `Analytics (${accuracy}%)`, icon: BarChart3 },
@@ -299,7 +310,8 @@ export default function App() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        {/* Editorial Section Header (Node.js Blog Style) */}
+        {/* Editorial Section Header (hidden in Focus mode for zero distractions) */}
+        {sectionMeta && (
         <div className="mb-8 border-b border-white/[0.08] pb-6">
           <p className="mb-2 font-mono text-xs font-medium uppercase tracking-wider text-emerald-400">
             {sectionMeta.eyebrow}
@@ -376,9 +388,12 @@ export default function App() {
             </div>
           )}
         </div>
+        )}
 
         {/* Active View */}
-        {view === 'cases' ? (
+        {view === 'focus' ? (
+          <FocusView questions={allQuestions} onSubmitAnswer={handleSubmitAnswer} />
+        ) : view === 'cases' ? (
           <CaseStudyView
             caseProgress={caseProgress}
             onSaveStep={handleSaveCaseStep}
