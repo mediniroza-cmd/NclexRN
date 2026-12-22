@@ -3,7 +3,6 @@ import {
   Activity,
   BarChart3,
   BookOpen,
-  Clock,
   Crosshair,
   Flag,
   FlaskConical,
@@ -17,6 +16,7 @@ import { INITIAL_QUESTIONS, NCLEX_CATEGORIES } from './data/nclexData';
 import QuestionCard from './components/QuestionCard';
 import AnalyticsView from './components/AnalyticsView';
 import CalculatorDrawer from './components/CalculatorDrawer';
+import SideCalculator from './components/SideCalculator';
 import CustomQuestionModal from './components/CustomQuestionModal';
 import CaseStudyView from './components/CaseStudyView';
 import FocusView from './components/FocusView';
@@ -26,7 +26,7 @@ const STORAGE_KEYS = {
   flags: 'nclex_nexus_flags_v1',
   custom: 'nclex_nexus_custom_v1',
   cases: 'nclex_nexus_cases_v1',
-  theme: 'nclex_nexus_theme_v1',
+  theme: 'nclex_nexus_theme_v2',
 };
 
 function loadJson(key, fallback) {
@@ -43,7 +43,7 @@ export default function App() {
   const [answers, setAnswers] = useState(() => loadJson(STORAGE_KEYS.answers, {}));
   const [flaggedIds, setFlaggedIds] = useState(() => loadJson(STORAGE_KEYS.flags, []));
   const [caseProgress, setCaseProgress] = useState(() => loadJson(STORAGE_KEYS.cases, {}));
-  const [theme, setTheme] = useState(() => localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
+  const [theme, setTheme] = useState(() => localStorage.getItem(STORAGE_KEYS.theme) || 'light');
 
   const [view, setView] = useState('focus'); // 'focus' | 'cases' | 'practice' | 'analytics'
   const [mode, setMode] = useState('tutor'); // 'tutor' | 'exam'
@@ -53,7 +53,6 @@ export default function App() {
 
   const [isCalcOpen, setIsCalcOpen] = useState(false);
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [elapsedSeconds, setElapsedSeconds] = useState(0);
 
   const allQuestions = useMemo(
     () => [...INITIAL_QUESTIONS, ...customQuestions],
@@ -82,14 +81,6 @@ export default function App() {
     localStorage.setItem(STORAGE_KEYS.theme, theme);
   }, [theme]);
 
-  useEffect(() => {
-    if (view !== 'practice' && view !== 'cases') return undefined;
-    const timer = setInterval(() => {
-      setElapsedSeconds((prev) => prev + 1);
-    }, 1000);
-    return () => clearInterval(timer);
-  }, [view]);
-
   const filteredQuestions = useMemo(() => {
     return allQuestions.filter((q) => {
       if (selectedCategory !== 'all' && q.category !== selectedCategory) return false;
@@ -116,12 +107,6 @@ export default function App() {
   const totalAnswered = Object.keys(answers).length;
   const totalCorrect = Object.values(answers).filter((a) => a.isCorrect).length;
   const accuracy = totalAnswered > 0 ? Math.round((totalCorrect / totalAnswered) * 100) : 0;
-
-  const formatTimer = (sec) => {
-    const m = String(Math.floor(sec / 60)).padStart(2, '0');
-    const s = String(sec % 60).padStart(2, '0');
-    return `${m}:${s}`;
-  };
 
   const handleToggleFlag = (id) => {
     setFlaggedIds((prev) =>
@@ -162,7 +147,6 @@ export default function App() {
     setAnswers({});
     setFlaggedIds([]);
     setCaseProgress({});
-    setElapsedSeconds(0);
     setCurrentIndex(0);
   };
 
@@ -190,36 +174,29 @@ export default function App() {
 
   return (
     <div className="min-h-screen text-slate-100">
-      {/* Node.js-inspired Frosted Glass Top Navbar */}
+      {/* Clean, Airy Frosted-Glass Top Navbar (consistent across all tabs) */}
       <header className="glass-nav sticky top-0 z-30">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+        <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           {/* Brand */}
           <button
-            onClick={() => setView('cases')}
-            className="flex items-center gap-2.5 text-left transition hover:opacity-90"
+            onClick={() => setView('focus')}
+            className="flex items-center gap-2.5 text-left transition hover:opacity-85"
           >
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl border border-emerald-400/30 bg-emerald-500/15 text-emerald-400 shadow-inner">
-              <Activity className="h-5 w-5" />
+            <div className="flex h-8 w-8 items-center justify-center rounded-full border border-emerald-400/40 bg-emerald-500/15 text-emerald-400">
+              <Activity className="h-4 w-4" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <span className="text-[15px] font-bold tracking-tight text-white">
-                  NCLEX-RN Nexus
-                </span>
-                <span className="hidden rounded-full border border-emerald-400/30 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300 sm:inline">
-                  2026 NGN
-                </span>
-              </div>
-            </div>
+            <span className="font-editorial text-[21px] font-semibold leading-none text-white sm:text-[23px]">
+              NCLEX-RN Nexus
+            </span>
           </button>
 
-          {/* Clean Primary Nav Links */}
-          <nav className="hidden items-center gap-1 rounded-full border border-white/[0.1] bg-white/[0.03] p-1 md:flex">
+          {/* Streamlined Center Navigation */}
+          <nav className="hidden items-center gap-1 rounded-full border border-white/[0.14] bg-white/[0.04] p-1 md:flex">
             {[
               { id: 'focus', label: 'Focus', icon: Crosshair },
-              { id: 'cases', label: 'Case Studies', icon: Stethoscope },
-              { id: 'practice', label: 'Practice Bank', icon: BookOpen },
-              { id: 'analytics', label: `Analytics${totalAnswered ? ` · ${accuracy}%` : ''}`, icon: BarChart3 },
+              { id: 'cases', label: 'Cases', icon: Stethoscope },
+              { id: 'practice', label: 'Bank', icon: BookOpen },
+              { id: 'analytics', label: totalAnswered ? `Stats · ${accuracy}%` : 'Stats', icon: BarChart3 },
             ].map((item) => {
               const Icon = item.icon;
               const active = view === item.id;
@@ -229,8 +206,8 @@ export default function App() {
                   onClick={() => setView(item.id)}
                   className={`inline-flex items-center gap-1.5 rounded-full px-4 py-1.5 text-xs font-semibold transition ${
                     active
-                      ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/45 shadow-[0_0_20px_-8px_rgba(16,185,129,0.75)]'
-                      : 'text-slate-300 hover:bg-white/[0.05] hover:text-white'
+                      ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/50'
+                      : 'text-slate-300 hover:bg-white/[0.08] hover:text-white'
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
@@ -240,83 +217,47 @@ export default function App() {
             })}
           </nav>
 
-          {/* Right Tools (minimal in Focus mode) */}
+          {/* Compact Right Controls (consistent across all tabs) */}
           <div className="flex items-center gap-2">
-            {view !== 'focus' && (
-              <div className="hidden items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-slate-300 lg:flex">
-                <Clock className="h-3.5 w-3.5 text-emerald-400" />
-                {formatTimer(elapsedSeconds)}
-              </div>
-            )}
+            <button
+              onClick={() => setIsCalcOpen(true)}
+              title="Normal Lab Values Reference"
+              className="inline-flex h-8 items-center gap-1.5 rounded-full border border-white/[0.16] bg-white/[0.06] px-3 text-xs font-semibold text-slate-100 transition hover:border-emerald-400/50 hover:bg-emerald-500/15 hover:text-emerald-200"
+            >
+              <FlaskConical className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Labs</span>
+            </button>
 
             <button
               onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
               title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
               aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.12] bg-white/[0.04] text-slate-200 transition hover:border-emerald-400/50 hover:bg-emerald-500/10 hover:text-emerald-300"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/[0.16] bg-white/[0.06] text-slate-200 transition hover:border-emerald-400/50 hover:bg-emerald-500/15 hover:text-emerald-300"
             >
               {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
             </button>
 
-            {view !== 'focus' && (
-              <>
-                <button
-                  onClick={() => setIsCalcOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.1] bg-white/[0.04] px-3.5 py-1.5 text-xs font-semibold text-slate-100 transition hover:border-emerald-400/40 hover:bg-emerald-500/10 hover:text-emerald-200"
-                >
-                  <FlaskConical className="h-3.5 w-3.5 text-emerald-400" />
-                  <span>Labs &amp; Calc</span>
-                </button>
-
-                <button
-                  onClick={() => setIsAddModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span className="hidden sm:inline">Add Q</span>
-                </button>
-              </>
-            )}
+            <button
+              onClick={() => setIsAddModalOpen(true)}
+              title="Add custom question"
+              aria-label="Add custom question"
+              className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md transition hover:bg-emerald-400"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
           </div>
-        </div>
-
-        {/* Mobile Nav Strip */}
-        <div className="flex items-center gap-1 overflow-x-auto border-t border-white/[0.06] px-4 py-2 md:hidden">
-          {[
-            { id: 'focus', label: 'Focus', icon: Crosshair },
-            { id: 'cases', label: 'Case Studies', icon: Stethoscope },
-            { id: 'practice', label: 'Practice Bank', icon: BookOpen },
-            { id: 'analytics', label: `Analytics (${accuracy}%)`, icon: BarChart3 },
-          ].map((item) => {
-            const Icon = item.icon;
-            const active = view === item.id;
-            return (
-              <button
-                key={item.id}
-                onClick={() => setView(item.id)}
-                className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-emerald-500/20 text-emerald-200 ring-1 ring-emerald-400/40'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                <Icon className="h-3.5 w-3.5" />
-                {item.label}
-              </button>
-            );
-          })}
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+      {/* Main Content (with comfortable bottom safe-area for mobile glass dock) */}
+      <main className="mx-auto max-w-6xl px-4 pb-28 pt-6 sm:px-6 sm:pt-10 md:pb-12">
         {/* Editorial Section Header (hidden in Focus mode for zero distractions) */}
         {sectionMeta && (
-        <div className="mb-8 border-b border-white/[0.08] pb-6">
-          <p className="mb-2 font-mono text-xs font-medium uppercase tracking-wider text-emerald-400">
+        <div className="mb-8 border-b border-white/[0.12] pb-6">
+          <p className="mb-1.5 text-xs font-medium tracking-wide text-emerald-400">
             {sectionMeta.eyebrow}
           </p>
-          <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-4xl">
+          <h1 className="font-editorial text-3xl font-semibold tracking-tight text-white sm:text-5xl">
             {sectionMeta.title}
           </h1>
           <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-slate-400 sm:text-[15px]">
@@ -392,7 +333,13 @@ export default function App() {
 
         {/* Active View */}
         {view === 'focus' ? (
-          <FocusView questions={allQuestions} onSubmitAnswer={handleSubmitAnswer} />
+          <FocusView
+            questions={allQuestions}
+            answers={answers}
+            flaggedIds={flaggedIds}
+            onToggleFlag={handleToggleFlag}
+            onSubmitAnswer={handleSubmitAnswer}
+          />
         ) : view === 'cases' ? (
           <CaseStudyView
             caseProgress={caseProgress}
@@ -536,6 +483,39 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {/* Docked Side Calculator */}
+      <SideCalculator />
+
+      {/* Mobile-First Floating Frosted Glass Bottom Dock */}
+      <nav
+        aria-label="Mobile Navigation"
+        className="glass-dock fixed inset-x-3 bottom-3 z-40 grid grid-cols-4 gap-1 rounded-2xl p-1.5 md:hidden"
+      >
+        {[
+          { id: 'focus', label: 'Focus', icon: Crosshair },
+          { id: 'cases', label: 'Cases', icon: Stethoscope },
+          { id: 'practice', label: 'Bank', icon: BookOpen },
+          { id: 'analytics', label: 'Stats', icon: BarChart3 },
+        ].map((item) => {
+          const Icon = item.icon;
+          const active = view === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => setView(item.id)}
+              className={`flex min-h-[48px] flex-col items-center justify-center gap-1 rounded-xl px-2 py-1.5 text-[11px] font-semibold transition ${
+                active
+                  ? 'bg-emerald-500/20 text-emerald-300 ring-1 ring-emerald-400/40'
+                  : 'text-slate-400 hover:text-white'
+              }`}
+            >
+              <Icon className="h-4 w-4" />
+              <span>{item.label}</span>
+            </button>
+          );
+        })}
+      </nav>
 
       <CalculatorDrawer isOpen={isCalcOpen} onClose={() => setIsCalcOpen(false)} />
       <CustomQuestionModal
