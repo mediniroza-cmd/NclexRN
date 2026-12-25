@@ -5,7 +5,7 @@
 @keyframes focusEnter {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -14,9 +14,10 @@
 }
 
 /* ============================================================================
-   CALM EDITORIAL SANCTUARY — EYE-COMFORT, LOW-GLARE CLINICAL READING SYSTEM
-   Light (Default): "Warm Oat & Botanical Sage"   (#EFECE6 canvas • #F8F6F1 paper • #1F2522 ink • #2D6A5F sage)
-   Dark:            "Evening Slate & Eucalyptus"  (#14181B canvas • #1C2227 slate • #E6EAE8 mist • #6BB3A3 eucalyptus)
+   OPTION 1: OLED OBSIDIAN & CLINICAL TEAL — TRUE BLACK (#000000)
+   Primary: #2DD4BF | Secondary: #1E293B | Accent: #60A5FA
+   Background: #000000 | Surface: #0D0F12 / #14171C | Border: #1F242B
+   Text: #ECEFF1 / #94A3B8 | Success: #34D399 | Warning: #EAB308 | Error: #F87171
    ============================================================================ */
 
 @layer base {
@@ -35,98 +36,78 @@
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
-  /* Light Mode: Soft Warm Oat Paper — drastically lowers white-screen glare */
-  html:not(.dark) body {
-    background-color: #efece6;
-    color: #1f2522;
-    background-image:
-      radial-gradient(ellipse 70% 45% at 15% 0%, rgba(45, 106, 95, 0.055), transparent 62%),
-      radial-gradient(ellipse 60% 42% at 88% 8%, rgba(180, 152, 114, 0.065), transparent 60%);
+  html.dark body {
+    background-color: #000000;
+    background-image: none;
+    color: #eceff1;
   }
 
-  /* Dark Mode: Matte Evening Slate — calm low-contrast night study, zero neon buzz */
-  html.dark body {
-    background-color: #14181b;
-    color: #e6eae8;
-    background-image:
-      radial-gradient(ellipse 70% 45% at 18% 0%, rgba(107, 179, 163, 0.075), transparent 64%),
-      radial-gradient(ellipse 58% 40% at 88% 12%, rgba(124, 156, 192, 0.055), transparent 62%);
+  html:not(.dark) body {
+    background-color: #efece6;
+    background-image: none;
+    color: #1f2522;
   }
 }
 
 @layer components {
   .font-editorial {
-    font-family: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+    font-family: "Newsreader", "Iowan Old Style", Georgia, serif;
     letter-spacing: -0.012em;
   }
 
-  /* ================= LIGHT MODE: WARM ALABASTER PAPER SURFACES ================= */
+  /* Light Mode Fallback Surfaces */
   .glass-nav {
     @apply border-b;
     -webkit-backdrop-filter: blur(16px);
     backdrop-filter: blur(16px);
-    background: rgba(244, 241, 235, 0.9);
-    border-color: rgba(58, 54, 46, 0.1);
-    box-shadow: 0 4px 20px -14px rgba(31, 37, 34, 0.12);
+    background: rgba(244, 241, 235, 0.92);
+    border-color: rgba(31, 37, 34, 0.1);
   }
 
   .glass-dock {
     -webkit-backdrop-filter: blur(18px);
     backdrop-filter: blur(18px);
-    background: rgba(248, 246, 241, 0.94);
-    border: 1px solid rgba(58, 54, 46, 0.13);
-    box-shadow:
-      0 14px 34px -14px rgba(31, 37, 34, 0.2),
-      0 2px 6px -2px rgba(31, 37, 34, 0.06);
+    background: rgba(248, 246, 241, 0.95);
+    border: 1px solid rgba(31, 37, 34, 0.12);
+    box-shadow: 0 12px 30px -14px rgba(0, 0, 0, 0.18);
     bottom: max(0.75rem, env(safe-area-inset-bottom));
   }
 
   .glass-panel {
     @apply rounded-[1.5rem] border;
     background: #f8f6f1;
-    border-color: rgba(58, 54, 46, 0.12);
-    box-shadow:
-      0 12px 32px -20px rgba(31, 37, 34, 0.14),
-      0 1px 2px rgba(31, 37, 34, 0.04);
+    border-color: rgba(31, 37, 34, 0.11);
   }
 
   .glass-card {
-    @apply rounded-2xl border transition-all duration-200;
+    @apply rounded-2xl border transition-colors duration-150;
     background: #f8f6f1;
-    border-color: rgba(58, 54, 46, 0.11);
-    box-shadow: 0 6px 20px -16px rgba(31, 37, 34, 0.12);
+    border-color: rgba(31, 37, 34, 0.1);
   }
 
   .glass-card:hover {
-    background: #fbfaf7;
-    border-color: rgba(45, 106, 95, 0.38);
-    transform: translateY(-1px);
-    box-shadow: 0 12px 26px -18px rgba(45, 106, 95, 0.18);
+    border-color: rgba(15, 118, 110, 0.45);
   }
 
   .focus-stage {
     @apply relative overflow-hidden rounded-[1.75rem] border;
     background: #f8f6f1;
-    border-color: rgba(58, 54, 46, 0.13);
-    box-shadow:
-      0 18px 44px -26px rgba(31, 37, 34, 0.16),
-      0 1px 3px rgba(31, 37, 34, 0.05);
+    border-color: rgba(31, 37, 34, 0.11);
   }
 
   .focus-animate {
-    animation: focusEnter 240ms cubic-bezier(0.16, 1, 0.3, 1);
+    animation: focusEnter 220ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .focus-option {
-    @apply w-full min-h-[54px] rounded-2xl border px-4 py-3.5 text-left transition-all duration-150 sm:px-5 sm:py-4;
+    @apply w-full min-h-[54px] rounded-2xl border px-4 py-3.5 text-left transition-colors duration-150 sm:px-5 sm:py-4;
     background: #f2efe8;
-    border-color: rgba(58, 54, 46, 0.13);
+    border-color: rgba(31, 37, 34, 0.12);
   }
 
   .focus-option:hover:not(:disabled) {
-    background: #eae6dc;
-    border-color: rgba(45, 106, 95, 0.48);
-    box-shadow: 0 6px 18px -14px rgba(45, 106, 95, 0.25);
+    background: #e9e5dc;
+    border-color: rgba(15, 118, 110, 0.5);
   }
 
   .focus-option:active:not(:disabled) {
@@ -134,59 +115,200 @@
   }
 }
 
-/* ================= DARK MODE: EVENING SLATE SURFACES ================= */
+/* ================= TRUE BLACK OLED DARK MODE SURFACES ================= */
 html.dark .glass-nav {
-  background: rgba(20, 24, 27, 0.9);
-  border-color: rgba(226, 234, 231, 0.09);
-  box-shadow: 0 8px 28px -16px rgba(0, 0, 0, 0.65);
+  background: rgba(0, 0, 0, 0.9);
+  border-color: #1f242b;
+  box-shadow: none;
 }
 
 html.dark .glass-dock {
-  background: rgba(26, 32, 37, 0.94);
-  border-color: rgba(226, 234, 231, 0.12);
-  box-shadow: 0 18px 38px -14px rgba(0, 0, 0, 0.72);
+  background: rgba(13, 15, 18, 0.96);
+  border-color: #1f242b;
+  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.95);
 }
 
 html.dark .glass-panel {
-  background: #1c2227;
-  border-color: rgba(226, 234, 231, 0.1);
-  box-shadow: 0 18px 42px -24px rgba(0, 0, 0, 0.65);
+  background: #0d0f12;
+  border-color: #1f242b;
+  box-shadow: none;
 }
 
 html.dark .glass-card {
-  background: #1f262c;
-  border-color: rgba(226, 234, 231, 0.09);
-  box-shadow: 0 10px 26px -18px rgba(0, 0, 0, 0.55);
+  background: #0d0f12;
+  border-color: #1f242b;
+  box-shadow: none;
 }
 
 html.dark .glass-card:hover {
-  background: #242c33;
-  border-color: rgba(107, 179, 163, 0.42);
-  box-shadow: 0 14px 30px -18px rgba(0, 0, 0, 0.65);
+  background: #14171c;
+  border-color: rgba(45, 212, 191, 0.42);
 }
 
 html.dark .focus-stage {
-  background: #1c2227;
-  border-color: rgba(226, 234, 231, 0.11);
-  box-shadow: 0 24px 54px -26px rgba(0, 0, 0, 0.72);
+  background: #0d0f12;
+  border-color: #1f242b;
+  box-shadow: none;
 }
 
 html.dark .focus-option {
-  background: #222930;
-  border-color: rgba(226, 234, 231, 0.1);
+  background: #14171c;
+  border-color: #1f242b;
 }
 
 html.dark .focus-option:hover:not(:disabled) {
-  background: #28323a;
-  border-color: rgba(107, 179, 163, 0.5);
-  box-shadow: 0 8px 20px -14px rgba(0, 0, 0, 0.5);
+  background: #1a1f27;
+  border-color: rgba(45, 212, 191, 0.5);
 }
 
-/* ================= LIGHT MODE COLOR HARMONY (WARM OAT & BOTANICAL SAGE) ================= */
-html:not(.dark) .text-white {
-  color: #1f2522;
+/* ================= OPTION 1 DARK MODE COLOR TOKENS ================= */
+html.dark .text-white,
+html.dark .hover\:text-white:hover {
+  color: #eceff1;
 }
 
+html.dark .text-slate-100,
+html.dark .text-slate-200 {
+  color: #dce2e8;
+}
+
+html.dark .text-slate-300 {
+  color: #b4c0ce;
+}
+
+html.dark .text-slate-400 {
+  color: #94a3b8;
+}
+
+html.dark .text-slate-500 {
+  color: #64748b;
+}
+
+/* Primary Clinical Teal (#2DD4BF) */
+html.dark .text-emerald-200 {
+  color: #99f6e4;
+}
+
+html.dark .text-emerald-300,
+html.dark .text-emerald-400 {
+  color: #2dd4bf;
+}
+
+/* Quiet Cobalt Accent (#60A5FA) for clinical strategies & notes */
+html.dark .text-cyan-200,
+html.dark .text-cyan-300,
+html.dark .text-cyan-400,
+html.dark .text-sky-200,
+html.dark .text-sky-300 {
+  color: #60a5fa;
+}
+
+/* Soft Coral Error (#F87171) */
+html.dark .text-rose-200,
+html.dark .text-rose-300,
+html.dark [class*="dark:text-[#fb7185]"] {
+  color: #f87171;
+}
+
+/* Balanced Emerald Success (#34D399) */
+html.dark [class*="dark:text-[#34d399]"] {
+  color: #34d399;
+}
+
+/* Warm Amber Warning / Highlights (#EAB308) */
+html.dark .text-amber-200,
+html.dark .text-amber-300,
+html.dark .text-amber-400 {
+  color: #eab308;
+}
+
+html.dark [class*="border-white/"] {
+  border-color: #1f242b;
+}
+
+html.dark [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: #1a1f26;
+}
+
+html.dark [class*="bg-white/"] {
+  background-color: #14171c;
+}
+
+html.dark [class*="bg-black/"],
+html.dark [class*="dark:bg-black/"] {
+  background-color: #07080a;
+}
+
+html.dark .fixed.inset-0[class*="bg-black/"] {
+  background-color: rgba(0, 0, 0, 0.82);
+}
+
+html.dark .bg-emerald-500,
+html.dark .bg-emerald-500.text-white {
+  background-color: #2dd4bf;
+  color: #041513;
+}
+
+html.dark .bg-emerald-500:hover {
+  background-color: #5eead4;
+  color: #041513;
+}
+
+html.dark .bg-emerald-400 {
+  background-color: #2dd4bf;
+  color: #041513;
+}
+
+html.dark [class*="bg-emerald-500/10"],
+html.dark [class*="bg-emerald-500/15"],
+html.dark [class*="bg-emerald-500/20"],
+html.dark [class*="bg-emerald-500/25"] {
+  background-color: rgba(45, 212, 191, 0.13);
+}
+
+html.dark [class*="border-emerald-400/"],
+html.dark [class*="border-emerald-500/"] {
+  border-color: rgba(45, 212, 191, 0.45);
+}
+
+html.dark [class*="ring-emerald-400"] {
+  --tw-ring-color: rgba(45, 212, 191, 0.45);
+}
+
+html.dark [class*="bg-amber-400/15"],
+html.dark [class*="bg-amber-400/20"] {
+  background-color: rgba(234, 179, 8, 0.14);
+}
+
+html.dark [class*="dark:bg-amber-400/40"] {
+  background-color: rgba(234, 179, 8, 0.28);
+  color: #eceff1;
+}
+
+html.dark [class*="border-amber-400/"] {
+  border-color: rgba(234, 179, 8, 0.45);
+}
+
+html.dark [class*="bg-rose-500/20"] {
+  background-color: rgba(248, 113, 113, 0.14);
+}
+
+html.dark [class*="border-rose-400/"] {
+  border-color: rgba(248, 113, 113, 0.45);
+}
+
+/* Flat Clinical Teal progress bar */
+html.dark [class*="bg-rose-200/"] {
+  background-color: #1f242b;
+}
+
+html.dark [class*="from-[#ff7aa6]"] {
+  background-image: none !important;
+  background-color: #2dd4bf !important;
+}
+
+/* ================= LIGHT MODE FALLBACK TOKENS ================= */
+html:not(.dark) .text-white,
 html:not(.dark) .hover\:text-white:hover {
   color: #1f2522;
 }
@@ -204,313 +326,89 @@ html:not(.dark) .text-slate-400 {
   color: #626c66;
 }
 
-html:not(.dark) .text-slate-500 {
-  color: #79837d;
-}
-
-/* Calm Botanical Sage primary accent */
-html:not(.dark) .text-emerald-50,
-html:not(.dark) .text-emerald-100,
 html:not(.dark) .text-emerald-200,
 html:not(.dark) .text-emerald-300,
 html:not(.dark) .text-emerald-400 {
-  color: #24594f;
+  color: #0f766e;
 }
 
-/* Quiet Slate-Denim secondary accent (strategies, clinical takeaways) */
 html:not(.dark) .text-cyan-200,
-html:not(.dark) .text-cyan-300,
-html:not(.dark) .text-cyan-400 {
-  color: #3d5675;
+html:not(.dark) .text-cyan-300 {
+  color: #1d4ed8;
 }
 
-/* Soft Terracotta alert / review accent */
-html:not(.dark) .text-rose-50,
-html:not(.dark) .text-rose-100,
-html:not(.dark) .text-rose-200,
-html:not(.dark) .text-rose-300 {
-  color: #a44242;
+html:not(.dark) .bg-emerald-500,
+html:not(.dark) .bg-emerald-500.text-white {
+  background-color: #0f766e;
+  color: #f8f6f1;
 }
 
-/* Warm Ochre highlight / bookmark accent */
-html:not(.dark) .text-amber-200,
-html:not(.dark) .text-amber-300,
-html:not(.dark) .text-amber-400 {
-  color: #9c6b21;
-}
-
-html:not(.dark) .text-sky-200,
-html:not(.dark) .text-sky-300,
-html:not(.dark) .text-sky-400 {
-  color: #355d7a;
-}
-
-/* Softened borders & tinted secondary surfaces */
 html:not(.dark) [class*="border-white/"] {
-  border-color: rgba(58, 54, 46, 0.14);
+  border-color: rgba(31, 37, 34, 0.13);
 }
 
 html:not(.dark) [class*="bg-white/"] {
-  background-color: rgba(235, 230, 220, 0.62);
-}
-
-html:not(.dark) [class*="divide-white/"] > :not([hidden]) ~ :not([hidden]) {
-  border-color: rgba(58, 54, 46, 0.09);
+  background-color: #ebe7df;
 }
 
 html:not(.dark) [class*="bg-black/"] {
-  background-color: rgba(234, 229, 219, 0.72);
+  background-color: #e6e1d7;
   color: #1f2522;
 }
 
-/* Keep modal backdrop overlays properly dimmed */
 html:not(.dark) .fixed.inset-0[class*="bg-black/"] {
-  background-color: rgba(26, 30, 28, 0.45);
+  background-color: rgba(0, 0, 0, 0.45);
 }
 
-html:not(.dark) [class*="bg-[#121824]"],
-html:not(.dark) [class*="bg-[#0e1420]"],
-html:not(.dark) [class*="bg-[#090e1a]"],
-html:not(.dark) .bg-slate-900,
-html:not(.dark) .bg-slate-950 {
-  background-color: #f4f1ea;
-  color: #1f2522;
-}
-
-html:not(.dark) .border-slate-800,
-html:not(.dark) .border-slate-700,
-html:not(.dark) .border-slate-600 {
-  border-color: rgba(58, 54, 46, 0.18);
-}
-
-/* Primary Botanical Sage buttons — crisp warm ivory ink */
-html:not(.dark) .bg-emerald-500,
-html:not(.dark) .bg-emerald-500.text-white {
-  background-color: #2d6a5f;
-  color: #f8f6f1;
-}
-
-html:not(.dark) .bg-emerald-500:hover {
-  background-color: #23554c;
-  color: #f8f6f1;
-}
-
-html:not(.dark) .bg-emerald-400 {
-  background-color: #2d6a5f;
-  color: #f8f6f1;
-}
-
-html:not(.dark) [class*="bg-emerald-500/10"],
 html:not(.dark) [class*="bg-emerald-500/15"],
-html:not(.dark) [class*="bg-emerald-500/20"],
-html:not(.dark) [class*="bg-emerald-500/25"] {
-  background-color: rgba(45, 106, 95, 0.11);
+html:not(.dark) [class*="bg-emerald-500/20"] {
+  background-color: rgba(15, 118, 110, 0.11);
 }
 
-html:not(.dark) [class*="border-emerald-400/"],
-html:not(.dark) [class*="border-emerald-500/"] {
-  border-color: rgba(45, 106, 95, 0.36);
-}
-
-html:not(.dark) [class*="ring-emerald-400"] {
-  --tw-ring-color: rgba(45, 106, 95, 0.38);
-}
-
-html:not(.dark) [class*="bg-amber-400/15"],
-html:not(.dark) [class*="bg-amber-400/20"] {
-  background-color: rgba(180, 128, 42, 0.14);
-}
-
-html:not(.dark) [class*="border-amber-400/"] {
-  border-color: rgba(156, 107, 33, 0.42);
-}
-
-html:not(.dark) [class*="bg-rose-500/20"] {
-  background-color: rgba(176, 74, 74, 0.12);
-}
-
-html:not(.dark) [class*="border-rose-400/"] {
-  border-color: rgba(176, 74, 74, 0.38);
-}
-
-/* Override Focus top progress bar to calm botanical sage */
-html:not(.dark) [class*="bg-rose-200/"] {
-  background-color: rgba(58, 54, 46, 0.08);
+html:not(.dark) [class*="border-emerald-400/"] {
+  border-color: rgba(15, 118, 110, 0.36);
 }
 
 html:not(.dark) [class*="from-[#ff7aa6]"] {
-  background-image: linear-gradient(90deg, #2d6a5f, #4d8a7e) !important;
+  background-image: none !important;
+  background-color: #0f766e !important;
 }
 
-/* ================= DARK MODE COLOR HARMONY (EVENING SLATE & EUCALYPTUS) ================= */
-html.dark .text-white {
-  color: #e6eae8;
-}
-
-html.dark .text-slate-100,
-html.dark .text-slate-200 {
-  color: #d6ddd9;
-}
-
-html.dark .text-slate-300 {
-  color: #b5c0bc;
-}
-
-html.dark .text-slate-400 {
-  color: #8b9893;
-}
-
-html.dark .text-slate-500 {
-  color: #6d7a75;
-}
-
-html.dark .text-emerald-200 {
-  color: #a6d6ca;
-}
-
-html.dark .text-emerald-300,
-html.dark .text-emerald-400 {
-  color: #7bc0b0;
-}
-
-html.dark .text-cyan-200,
-html.dark .text-cyan-300,
-html.dark .text-cyan-400 {
-  color: #93b4d8;
-}
-
-html.dark .text-rose-200,
-html.dark .text-rose-300 {
-  color: #df8a8a;
-}
-
-html.dark .text-amber-200,
-html.dark .text-amber-300,
-html.dark .text-amber-400 {
-  color: #ddb068;
-}
-
-html.dark [class*="border-white/"] {
-  border-color: rgba(226, 234, 231, 0.11);
-}
-
-html.dark [class*="bg-white/"] {
-  background-color: rgba(226, 234, 231, 0.055);
-}
-
-html.dark .bg-emerald-500,
-html.dark .bg-emerald-500.text-white {
-  background-color: #5ca695;
-  color: #0e1916;
-}
-
-html.dark .bg-emerald-500:hover {
-  background-color: #6eb7a6;
-  color: #0e1916;
-}
-
-html.dark .bg-emerald-400 {
-  background-color: #6eb7a6;
-  color: #0e1916;
-}
-
-html.dark [class*="bg-emerald-500/10"],
-html.dark [class*="bg-emerald-500/15"],
-html.dark [class*="bg-emerald-500/20"],
-html.dark [class*="bg-emerald-500/25"] {
-  background-color: rgba(107, 179, 163, 0.14);
-}
-
-html.dark [class*="border-emerald-400/"],
-html.dark [class*="border-emerald-500/"] {
-  border-color: rgba(107, 179, 163, 0.4);
-}
-
-html.dark [class*="ring-emerald-400"] {
-  --tw-ring-color: rgba(107, 179, 163, 0.44);
-}
-
-html.dark [class*="from-[#ff7aa6]"] {
-  background-image: linear-gradient(90deg, #5ca695, #84a9cf) !important;
-}
-
-/* ================= GENTLE SEMANTIC FEEDBACK STATES ================= */
+/* ================= SEMANTIC FEEDBACK STATES ================= */
 .state-correct {
-  border-color: rgba(43, 114, 85, 0.48) !important;
-  background: rgba(43, 114, 85, 0.085) !important;
+  border-color: rgba(52, 211, 153, 0.48) !important;
+  background: rgba(52, 211, 153, 0.1) !important;
 }
 
 .badge-correct {
-  border-color: #2b7255 !important;
-  background-color: #2b7255 !important;
-  color: #f8f6f1 !important;
-}
-
-html.dark .state-correct {
-  border-color: rgba(101, 184, 145, 0.46) !important;
-  background: rgba(101, 184, 145, 0.12) !important;
-}
-
-html.dark .badge-correct {
-  border-color: #65b891 !important;
-  background-color: #65b891 !important;
-  color: #0e1e16 !important;
+  border-color: #34d399 !important;
+  background-color: #34d399 !important;
+  color: #041510 !important;
 }
 
 .state-wrong {
-  border-color: rgba(176, 74, 74, 0.46) !important;
-  background: rgba(176, 74, 74, 0.075) !important;
+  border-color: rgba(248, 113, 113, 0.48) !important;
+  background: rgba(248, 113, 113, 0.1) !important;
 }
 
 .badge-wrong {
-  border-color: #b04a4a !important;
-  background-color: #b04a4a !important;
-  color: #f8f6f1 !important;
+  border-color: #f87171 !important;
+  background-color: #f87171 !important;
+  color: #1f0707 !important;
 }
 
-html.dark .state-wrong {
-  border-color: rgba(217, 124, 124, 0.46) !important;
-  background: rgba(217, 124, 124, 0.11) !important;
-}
-
-html.dark .badge-wrong {
-  border-color: #d97c7c !important;
-  background-color: #d97c7c !important;
-  color: #210e0e !important;
-}
-
-/* Soften hardcoded bright semantic text icons inside components */
-html:not(.dark) [class*="text-[#059669]"] {
-  color: #2b7255;
-}
-
-html:not(.dark) [class*="text-[#f43f5e]"] {
-  color: #b04a4a;
-}
-
-html.dark [class*="dark:text-[#34d399]"] {
-  color: #65b891;
-}
-
-html.dark [class*="dark:text-[#fb7185]"] {
-  color: #df8282;
-}
-
-/* ================= MOBILE-FIRST ERGONOMICS & POLISH ================= */
+/* ================= MOBILE-FIRST ERGONOMICS ================= */
 @media (max-width: 640px) {
-  /* Prevent mobile navbar crowding on narrow screens (360px–430px) */
   header.glass-nav button[class*="w-[92px]"] {
     width: auto;
     padding-inline: 0.65rem;
   }
 
-  /* Keep floating calculator comfortably inside small phone screens */
   aside[aria-label="Calculator"] {
     max-width: calc(100vw - 1.5rem);
     bottom: calc(5.25rem + env(safe-area-inset-bottom));
   }
 
-  /* Prevent iOS Safari auto-zoom on input focus */
   input,
   select,
   textarea {
@@ -518,27 +416,17 @@ html.dark [class*="dark:text-[#fb7185]"] {
   }
 }
 
-/* Accessible focus outlines */
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 2px solid rgba(45, 106, 95, 0.55);
+  outline: 2px solid #2dd4bf;
   outline-offset: 2px;
 }
 
-html.dark button:focus-visible,
-html.dark a:focus-visible,
-html.dark input:focus-visible,
-html.dark select:focus-visible {
-  outline: 2px solid rgba(107, 179, 163, 0.6);
-  outline-offset: 2px;
-}
-
-/* Calm scrollbars */
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -546,18 +434,10 @@ html.dark select:focus-visible {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(98, 108, 102, 0.28);
+  background: #272d36;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(45, 106, 95, 0.48);
-}
-
-html.dark ::-webkit-scrollbar-thumb {
-  background: rgba(139, 152, 147, 0.28);
-}
-
-html.dark ::-webkit-scrollbar-thumb:hover {
-  background: rgba(107, 179, 163, 0.45);
+  background: #3b4452;
 }

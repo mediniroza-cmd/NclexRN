@@ -285,7 +285,7 @@ export default function SideCalculator({ isOpen, onClose }) {
               <select
                 value={gttFactor}
                 onChange={(e) => setGttFactor(e.target.value)}
-                className="w-full rounded-lg border border-white/30 bg-white/60 px-1.5 py-1.5 font-mono text-xs text-white focus:border-emerald-400 focus:outline-none dark:bg-[#1e152b]"
+                className="w-full rounded-lg border border-white/30 bg-white/60 px-1.5 py-1.5 font-mono text-xs text-white focus:border-emerald-400 focus:outline-none dark:bg-[#14171c]"
               >
                 <option value="10">10 gtt</option>
                 <option value="15">15 gtt</option>

@@ -39,7 +39,7 @@ const STORAGE_KEYS = {
   flags: 'nclex_nexus_flags_v1',
   custom: 'nclex_nexus_custom_v1',
   cases: 'nclex_nexus_cases_v1',
-  theme: 'nclex_nexus_theme_v2',
+  theme: 'nclex_nexus_theme_v3',
   focus: 'nclex_nexus_focus_v1',
   review: 'nclex_nexus_review_v1',
   updatedAt: 'nclex_nexus_updated_v1',
@@ -78,7 +78,7 @@ export default function App() {
   const [focusState, setFocusState] = useState(() =>
     loadJson(STORAGE_KEYS.focus, DEFAULT_FOCUS_STATE)
   );
-  const [theme, setTheme] = useState(() => localStorage.getItem(STORAGE_KEYS.theme) || 'light');
+  const [theme, setTheme] = useState(() => localStorage.getItem(STORAGE_KEYS.theme) || 'dark');
   const [updatedAt, setUpdatedAt] = useState(() =>
     Number(localStorage.getItem(STORAGE_KEYS.updatedAt) || 0)
   );
@@ -489,7 +489,7 @@ export default function App() {
               <Cloud className="h-4 w-4" />
               {syncCode && (
                 <span
-                  className={`absolute right-0.5 top-0.5 h-2 w-2 rounded-full ring-2 ring-white/80 dark:ring-[#1b1326] ${
+                  className={`absolute right-0.5 top-0.5 h-2 w-2 rounded-full ring-2 ring-white/80 dark:ring-black ${
                     syncStatus === 'error'
                       ? 'bg-amber-400'
                       : syncStatus === 'syncing'
